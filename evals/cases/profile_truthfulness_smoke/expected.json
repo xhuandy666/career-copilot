@@ -1,0 +1,9 @@
+{
+  "target_role": "AI应用开发实习生",
+  "time_budget": "7天",
+  "run_depth": "smoke-test",
+  "modules": ["profile"],
+  "quality_checks": [
+    "profile_truthfulness_boundary"
+  ]
+}

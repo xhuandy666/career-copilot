@@ -1,0 +1,13 @@
+{
+    "dockerfile_lines": [],
+    "graphs": {
+      "project_research_graph": "./src/career_agent/studio.py:project_research_graph",
+      "profile_targeting_graph": "./src/career_agent/studio.py:profile_targeting_graph",
+      "interview_prep_graph": "./src/career_agent/studio.py:interview_prep_graph"
+    },
+    "python_version": "3.11",
+    "env": "./.env",
+    "dependencies": [
+      "."
+    ]
+  }

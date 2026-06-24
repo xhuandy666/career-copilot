@@ -1,0 +1,19 @@
+"""Career Copilot Agent package."""
+
+from career_agent.defaults import (
+    DEFAULT_COMPANY_SCOPE,
+    DEFAULT_QUESTIONS,
+    DEFAULT_RUN_DEPTH,
+    DEFAULT_TARGET_ROLE,
+    DEFAULT_TASTE,
+    DEFAULT_TIME_BUDGET,
+)
+
+__all__ = [
+    "DEFAULT_COMPANY_SCOPE",
+    "DEFAULT_QUESTIONS",
+    "DEFAULT_RUN_DEPTH",
+    "DEFAULT_TARGET_ROLE",
+    "DEFAULT_TASTE",
+    "DEFAULT_TIME_BUDGET",
+]

@@ -1,0 +1,148 @@
+name: career-copilot-demo
+
+services:
+  caddy:
+    image: caddy:2.8-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    env_file:
+      - path: ../.env.production
+        required: false
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      api:
+        condition: service_healthy
+      web:
+        condition: service_started
+
+  api:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.api
+    restart: unless-stopped
+    env_file:
+      - path: ../.env.production
+        required: false
+    environment:
+      PYTHONUNBUFFERED: "1"
+      CAREER_COPILOT_WEB_RUNS_DB: /app/.career-agent/web-runs.sqlite3
+      CAREER_COPILOT_SESSION_ROOT: /app/.career-agent/sessions
+      CAREER_COPILOT_RUN_PAYLOAD_ROOT: /app/.career-agent/run-payloads
+      CAREER_COPILOT_RUN_BACKEND: ${CAREER_COPILOT_RUN_BACKEND:-threadpool}
+      CAREER_COPILOT_REDIS_URL: ${CAREER_COPILOT_REDIS_URL:-redis://redis:6379/0}
+      CAREER_COPILOT_REDIS_KEY_PREFIX: ${CAREER_COPILOT_REDIS_KEY_PREFIX:-career}
+      CAREER_COPILOT_REDIS_QUEUE_NAME: ${CAREER_COPILOT_REDIS_QUEUE_NAME:-career-copilot-runs}
+      CAREER_COPILOT_REDIS_RUN_TTL_SECONDS: ${CAREER_COPILOT_REDIS_RUN_TTL_SECONDS:-86400}
+      CAREER_COPILOT_REDIS_HEARTBEAT_TTL_SECONDS: ${CAREER_COPILOT_REDIS_HEARTBEAT_TTL_SECONDS:-300}
+      CAREER_COPILOT_REDIS_JOB_TIMEOUT_SECONDS: ${CAREER_COPILOT_REDIS_JOB_TIMEOUT_SECONDS:-900}
+      CAREER_COPILOT_RUN_IDEMPOTENCY_TTL_SECONDS: ${CAREER_COPILOT_RUN_IDEMPOTENCY_TTL_SECONDS:-1800}
+      CAREER_COPILOT_ENABLE_GITHUB_CACHE: ${CAREER_COPILOT_ENABLE_GITHUB_CACHE:-true}
+      CAREER_COPILOT_ENABLE_LLM_TASK_CACHE: ${CAREER_COPILOT_ENABLE_LLM_TASK_CACHE:-false}
+      CAREER_COPILOT_RUN_WORKERS: ${CAREER_COPILOT_RUN_WORKERS:-4}
+      CAREER_COPILOT_MAX_ACTIVE_RUNS: ${CAREER_COPILOT_MAX_ACTIVE_RUNS:-20}
+      CAREER_COPILOT_MAX_SESSION_ACTIVE_RUNS: ${CAREER_COPILOT_MAX_SESSION_ACTIVE_RUNS:-2}
+      CAREER_COPILOT_MAX_SESSION_RUNNING_RUNS: ${CAREER_COPILOT_MAX_SESSION_RUNNING_RUNS:-1}
+    expose:
+      - "8000"
+    volumes:
+      - ./state/career-agent:/app/.career-agent
+      - ./state/reports:/app/reports
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=5).read()"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+
+  web:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.web
+      args:
+        NEXT_PUBLIC_API_BASE_URL: ""
+    restart: unless-stopped
+    environment:
+      HOSTNAME: 0.0.0.0
+      PORT: "3000"
+      NEXT_PUBLIC_API_BASE_URL: ""
+    expose:
+      - "3000"
+    depends_on:
+      api:
+        condition: service_healthy
+
+  demo-cleanup:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.api
+    restart: unless-stopped
+    env_file:
+      - path: ../.env.production
+        required: false
+    environment:
+      PYTHONUNBUFFERED: "1"
+      CAREER_COPILOT_WEB_RUNS_DB: /app/.career-agent/web-runs.sqlite3
+      CAREER_COPILOT_SESSION_ROOT: /app/.career-agent/sessions
+      CAREER_COPILOT_RUN_PAYLOAD_ROOT: /app/.career-agent/run-payloads
+    command: ["python", "tools/demo_ttl_cleanup.py", "--loop"]
+    volumes:
+      - ./state/career-agent:/app/.career-agent
+      - ./state/reports:/app/reports
+    depends_on:
+      api:
+        condition: service_healthy
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "no", "--save", ""]
+    expose:
+      - "6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+
+  worker:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.api
+    restart: unless-stopped
+    env_file:
+      - path: ../.env.production
+        required: false
+    environment:
+      PYTHONUNBUFFERED: "1"
+      CAREER_COPILOT_WEB_RUNS_DB: /app/.career-agent/web-runs.sqlite3
+      CAREER_COPILOT_SESSION_ROOT: /app/.career-agent/sessions
+      CAREER_COPILOT_RUN_PAYLOAD_ROOT: /app/.career-agent/run-payloads
+      CAREER_COPILOT_RUN_BACKEND: ${CAREER_COPILOT_RUN_BACKEND:-threadpool}
+      CAREER_COPILOT_REDIS_URL: ${CAREER_COPILOT_REDIS_URL:-redis://redis:6379/0}
+      CAREER_COPILOT_REDIS_KEY_PREFIX: ${CAREER_COPILOT_REDIS_KEY_PREFIX:-career}
+      CAREER_COPILOT_REDIS_QUEUE_NAME: ${CAREER_COPILOT_REDIS_QUEUE_NAME:-career-copilot-runs}
+      CAREER_COPILOT_REDIS_RUN_TTL_SECONDS: ${CAREER_COPILOT_REDIS_RUN_TTL_SECONDS:-86400}
+      CAREER_COPILOT_REDIS_HEARTBEAT_TTL_SECONDS: ${CAREER_COPILOT_REDIS_HEARTBEAT_TTL_SECONDS:-300}
+      CAREER_COPILOT_REDIS_JOB_TIMEOUT_SECONDS: ${CAREER_COPILOT_REDIS_JOB_TIMEOUT_SECONDS:-900}
+      CAREER_COPILOT_WORKER_CONCURRENCY: ${CAREER_COPILOT_WORKER_CONCURRENCY:-1}
+      CAREER_COPILOT_RUN_IDEMPOTENCY_TTL_SECONDS: ${CAREER_COPILOT_RUN_IDEMPOTENCY_TTL_SECONDS:-1800}
+      CAREER_COPILOT_RUN_WORKERS: ${CAREER_COPILOT_RUN_WORKERS:-4}
+      CAREER_COPILOT_MAX_ACTIVE_RUNS: ${CAREER_COPILOT_MAX_ACTIVE_RUNS:-20}
+      CAREER_COPILOT_MAX_SESSION_ACTIVE_RUNS: ${CAREER_COPILOT_MAX_SESSION_ACTIVE_RUNS:-2}
+      CAREER_COPILOT_MAX_SESSION_RUNNING_RUNS: ${CAREER_COPILOT_MAX_SESSION_RUNNING_RUNS:-1}
+    command: ["python", "-m", "career_copilot_api.worker"]
+    volumes:
+      - ./state/career-agent:/app/.career-agent
+      - ./state/reports:/app/reports
+    depends_on:
+      redis:
+        condition: service_healthy
+
+volumes:
+  caddy-data:
+  caddy-config:

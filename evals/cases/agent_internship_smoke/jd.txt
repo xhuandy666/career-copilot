@@ -1,0 +1,7 @@
+岗位：Agent 开发实习生
+
+要求：
+- 熟悉 Python，有工程调试、测试和性能优化意识。
+- 了解 LangChain/LangGraph、Tool Use、Planning、Memory、RAG。
+- 能基于大模型 API 快速实现可运行 Demo。
+- 能解释 Agent 系统中的状态流、工具调用、失败重试和评估方式。

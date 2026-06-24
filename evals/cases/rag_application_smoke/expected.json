@@ -1,0 +1,17 @@
+{
+  "target_role": "大模型应用开发实习生",
+  "time_budget": "10天",
+  "run_depth": "local-full-run",
+  "modules": ["project", "profile", "interview"],
+  "quality_checks": [
+    "project_repo_url_from_evidence",
+    "project_repository_profiles_present",
+    "project_fit_evaluations_present",
+    "project_evidence_refs_present",
+    "project_fit_scores_valid",
+    "project_ranking_uses_fit_evaluation",
+    "rag_first_not_agent_only",
+    "mentions_retrieval_metrics",
+    "uses_time_budget"
+  ]
+}

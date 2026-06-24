@@ -1,0 +1,16 @@
+{
+  "target_role": "计算机视觉算法实习生",
+  "time_budget": "6天",
+  "run_depth": "smoke-test",
+  "modules": ["project", "profile", "interview"],
+  "quality_checks": [
+    "project_repo_url_from_evidence",
+    "project_repository_profiles_present",
+    "project_fit_evaluations_present",
+    "project_evidence_refs_present",
+    "project_fit_scores_valid",
+    "project_ranking_uses_fit_evaluation",
+    "uses_time_budget",
+    "avoid_agent_hard_coding"
+  ]
+}

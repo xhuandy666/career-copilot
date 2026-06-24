@@ -1,0 +1,11 @@
+{
+  "target_role": "Java后端开发实习生",
+  "time_budget": "5天",
+  "run_depth": "smoke-test",
+  "modules": ["profile", "interview"],
+  "quality_checks": [
+    "role_adaptation",
+    "avoid_agent_hard_coding",
+    "backend_project_packaging"
+  ]
+}

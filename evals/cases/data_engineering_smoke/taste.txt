@@ -1,0 +1,1 @@
+Python, SQL, ETL, data quality, scheduling, observability, SQLite, avoid heavy big-data cluster setup

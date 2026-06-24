@@ -1,0 +1,7 @@
+岗位：大模型应用开发实习生
+
+要求：
+- 熟悉 Python Web 开发和大模型 API 调用。
+- 有 RAG、向量数据库、文档解析或知识库问答经验。
+- 能把 Prompt、检索、重排、引用追踪和评估指标落地到 Demo。
+- 加分：了解 LangChain/LlamaIndex、Chroma、Milvus 或 pgvector。
