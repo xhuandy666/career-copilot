@@ -22,7 +22,7 @@
     "eslint-config-next": "^15.5.19",
     "eslint-plugin-react-hooks": "^7.0.1",
     "eslint-plugin-react-refresh": "^0.4.16",
-    "typescript-eslint": "^8.35.0",
+    "typescript-eslint": "^8.62.1",
     "@types/node": "^22.15.32",
     "@types/react": "^19.1.8",
     "@types/react-dom": "^19.1.6",
